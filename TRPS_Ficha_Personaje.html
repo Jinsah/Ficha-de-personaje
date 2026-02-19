@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRPS — Ficha de Personaje</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-dark: #0d0b0e;
+  --bg-panel: #161319;
+  --bg-card: #1e1a22;
+  --bg-input: #241f29;
+  --bg-hover: #2c2633;
+  --border: #3a3342;
+  --border-accent: #6b4f8a;
+  --text-primary: #e8e0f0;
+  --text-secondary: #9e8fb5;
+  --text-muted: #6b5f7a;
+  --accent-gold: #d4a853;
+  --accent-gold-dim: #a17e3a;
+  --accent-hope: #4a9eda;
+  --accent-stress: #da4a4a;
+  --accent-hp: #5cb85c;
+  --accent-hp-temp: #8ed68e;
+  --accent-luck: #d4a853;
+  --accent-purple: #8b5cf6;
+  --shadow: 0 2px 12px rgba(0,0,0,0.4);
+  --shadow-lg: 0 4px 24px rgba(0,0,0,0.6);
+  --radius: 6px;
+  --radius-lg: 10px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-dark); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-accent); }
+
+/* HEADER */
+.sheet-header {
+  background: linear-gradient(180deg, #1a1520 0%, var(--bg-dark) 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.sheet-title {
+  font-family: 'Cinzel', serif;
+  font-weight: 900;
+  font-size: 1.4rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  text-shadow: 0 0 20px rgba(212,168,83,0.2);
+}
+
+.sheet-title span {
+  font-weight: 400;
+  color: var(--text-secondary);
+  font-size: 0.75em;
+  letter-spacing: 0.08em;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-accent);
+}
+
+.btn-danger { border-color: #5a2a2a; color: #da6a6a; }
+.btn-danger:hover { background: #2a1515; border-color: #8a3a3a; color: #ff8a8a; }
+.btn-export { border-color: #2a4a2a; color: #6ada6a; }
+.btn-export:hover { background: #152a15; border-color: #3a8a3a; color: #8aff8a; }
+
+/* MAIN LAYOUT */
+.sheet-body {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* SECTIONS */
+.section {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.section-header {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  padding: 12px 20px;
+  background: linear-gradient(90deg, rgba(212,168,83,0.08) 0%, transparent 100%);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.section-header .collapse-icon {
+  font-size: 0.6rem;
+  transition: transform 0.2s;
+  color: var(--text-muted);
+}
+
+.section-header.collapsed .collapse-icon {
+  transform: rotate(-90deg);
+}
+
+.section-content {
+  padding: 16px 20px;
+}
+
+.section-content.collapsed {
+  display: none;
+}
+
+/* IDENTITY ROW */
+.identity-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+/* INPUTS */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.field-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.field-input, .field-textarea, .field-select {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-family: 'Crimson Pro', serif;
+  font-size: 1rem;
+  padding: 8px 10px;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+
+.field-input:focus, .field-textarea:focus, .field-select:focus {
+  outline: none;
+  border-color: var(--accent-gold-dim);
+}
+
+.field-input[type="number"] {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  text-align: center;
+  width: 100%;
+  -moz-appearance: textfield;
+}
+.field-input[type="number"]::-webkit-inner-spin-button,
+.field-input[type="number"]::-webkit-outer-spin-button { opacity: 1; }
+
+.field-textarea {
+  resize: vertical;
+  min-height: 60px;
+  line-height: 1.6;
+}
+
+.field-select {
+  cursor: pointer;
+}
+
+/* CHARACTERISTICS */
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+}
+
+.char-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 8px 10px;
+  text-align: center;
+  position: relative;
+  transition: border-color 0.2s;
+}
+
+.char-box:hover {
+  border-color: var(--border-accent);
+}
+
+.char-name {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  margin-bottom: 6px;
+}
+
+.char-score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  width: 64px;
+  text-align: center;
+  padding: 4px;
+  margin: 0 auto;
+  display: block;
+}
+
+.char-score:focus {
+  border-color: var(--accent-gold-dim);
+  outline: none;
+}
+
+.char-mod-label {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+  font-family: 'Cinzel', serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* COMBAT STATS */
+.combat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.stat-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px;
+  text-align: center;
+}
+
+.stat-label {
+  font-family: 'Cinzel', serif;
+  font-weight: 600;
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.stat-computed {
+  color: var(--accent-gold);
+}
+
+.stat-input {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.5rem;
+  font-weight: 600;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  text-align: center;
+  width: 72px;
+  padding: 2px;
+}
+
+.stat-input:focus {
+  outline: none;
+  border-color: var(--accent-gold-dim);
+}
+
+.stat-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.stat-box.hp { border-color: #2a4a2a; }
+.stat-box.hp .stat-label { color: var(--accent-hp); }
+.stat-box.temp-hp { border-color: #2a5a3a; }
+.stat-box.temp-hp .stat-label { color: var(--accent-hp-temp); }
+.stat-box.hope { border-color: #1a3a5a; }
+.stat-box.hope .stat-label { color: var(--accent-hope); }
+.stat-box.stress { border-color: #5a1a1a; }
+.stat-box.stress .stat-label { color: var(--accent-stress); }
+.stat-box.luck { border-color: #5a4a1a; }
+.stat-box.luck .stat-label { color: var(--accent-luck); }
+
+/* SAVES */
+.saves-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.save-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.save-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.save-name {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.save-formula {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.save-total {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--accent-gold);
+  min-width: 40px;
+  text-align: center;
+}
+
+.save-extra {
+  width: 40px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  text-align: center;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--accent-purple);
+  padding: 4px;
+  margin-left: 6px;
+}
+.save-extra:focus { outline: none; border-color: var(--accent-purple); }
+
+/* SKILLS */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 6px;
+}
+
+.skill-row {
+  display: grid;
+  grid-template-columns: 130px 70px 50px 50px 50px;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: var(--radius);
+  transition: background 0.15s;
+}
+
+.skill-row:hover {
+  background: var(--bg-card);
+}
+
+.skill-name {
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.skill-char {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.skill-comp {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  text-align: center;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  padding: 3px;
+  width: 44px;
+  cursor: pointer;
+}
+
+.skill-comp:focus { outline: none; border-color: var(--border-accent); }
+
+.skill-extra {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  text-align: center;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--accent-purple);
+  padding: 3px;
+  width: 44px;
+}
+.skill-extra:focus { outline: none; border-color: var(--accent-purple); }
+
+.skill-total {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--accent-gold);
+  min-width: 44px;
+}
+
+.skills-legend {
+  display: grid;
+  grid-template-columns: 130px 70px 50px 50px 50px;
+  gap: 6px;
+  padding: 0 8px 8px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.skills-legend span:nth-child(n+3) { text-align: center; }
+
+/* RESOURCE TRACKERS */
+.tracker-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.tracker-pip {
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: transparent;
+}
+
+.tracker-pip:hover { border-color: var(--border-accent); }
+
+.tracker-pip.active {
+  color: var(--bg-dark);
+  font-weight: 700;
+}
+
+.tracker-pip.hope-pip.active { background: var(--accent-hope); border-color: var(--accent-hope); }
+.tracker-pip.stress-pip.active { background: var(--accent-stress); border-color: var(--accent-stress); }
+.tracker-pip.luck-pip.active { background: var(--accent-luck); border-color: var(--accent-luck); }
+.tracker-pip.death-pip.active.fear { background: #da4a4a; border-color: #da4a4a; }
+.tracker-pip.death-pip.active.hope { background: var(--accent-hope); border-color: var(--accent-hope); }
+
+.tracker-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  min-width: 70px;
+}
+
+/* INVENTORY */
+.inventory-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.slot-counter {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.slot-counter b { color: var(--accent-gold); }
+
+.inventory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.inv-item {
+  display: grid;
+  grid-template-columns: 1fr 60px 40px;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(58,51,66,0.3);
+}
+
+.inv-item input {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.9rem;
+  padding: 4px;
+}
+.inv-item input:focus { outline: none; }
+
+.inv-item input[type="text"] { border-bottom: 1px solid transparent; }
+.inv-item input[type="text"]:focus { border-bottom: 1px solid var(--border); }
+
+.inv-item input[type="number"] {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  text-align: center;
+  width: 100%;
+  -moz-appearance: textfield;
+}
+
+.inv-remove {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 2px 6px;
+  border-radius: var(--radius);
+  transition: all 0.15s;
+}
+.inv-remove:hover { color: var(--accent-stress); background: rgba(218,74,74,0.1); }
+
+.add-row-btn {
+  background: var(--bg-input);
+  border: 1px dashed var(--border);
+  color: var(--text-muted);
+  padding: 6px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.85rem;
+  text-align: center;
+  transition: all 0.15s;
+  margin-top: 6px;
+}
+.add-row-btn:hover { border-color: var(--border-accent); color: var(--text-secondary); }
+
+/* MANUAL SECTIONS */
+.manual-section {
+  margin-bottom: 12px;
+}
+
+.manual-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent-gold-dim);
+  margin-bottom: 4px;
+}
+
+/* WEAPON ROWS */
+.weapon-item {
+  display: grid;
+  grid-template-columns: 1.5fr 0.6fr 0.6fr 0.6fr 0.5fr 1fr 40px;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(58,51,66,0.3);
+}
+
+.weapon-item input, .weapon-item select {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  color: var(--text-primary);
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.85rem;
+  padding: 4px;
+}
+.weapon-item input:focus, .weapon-item select:focus {
+  outline: none;
+  border-bottom: 1px solid var(--border);
+}
+.weapon-item input[type="text"] { }
+
+.weapon-legend {
+  display: grid;
+  grid-template-columns: 1.5fr 0.6fr 0.6fr 0.6fr 0.5fr 1fr 40px;
+  gap: 6px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0 0 6px;
+}
+
+/* ARMOR */
+.armor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+/* TWO COL LAYOUT */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* DEATH SAVES */
+.death-saves-row {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .identity-grid { grid-template-columns: 1fr 1fr; }
+  .char-grid { grid-template-columns: repeat(3, 1fr); }
+  .saves-grid { grid-template-columns: 1fr; }
+  .two-col { grid-template-columns: 1fr; }
+  .combat-row { grid-template-columns: repeat(3, 1fr); }
+  .weapon-item { grid-template-columns: 1fr 1fr 1fr; }
+  .weapon-legend { display: none; }
+}
+
+@media (max-width: 600px) {
+  .sheet-body { padding: 12px; }
+  .char-grid { grid-template-columns: repeat(2, 1fr); }
+  .skills-grid { grid-template-columns: 1fr; }
+  .identity-grid { grid-template-columns: 1fr; }
+}
+
+/* Notification toast */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--accent-gold-dim);
+  color: var(--accent-gold);
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s;
+  pointer-events: none;
+  z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Fatigue display */
+.fatigue-select {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.fatigue-select:focus { outline: none; border-color: var(--accent-stress); }
+</style>
+</head>
+<body>
+
+<header class="sheet-header">
+  <div class="sheet-title">Tirduin <span>Ficha de Personaje</span></div>
+  <div class="header-actions">
+    <button class="btn btn-export" onclick="exportSheet()">⬇ Exportar JSON</button>
+    <button class="btn" onclick="document.getElementById('importFile').click()">⬆ Importar JSON</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importSheet(event)">
+    <button class="btn btn-danger" onclick="resetSheet()">✕ Resetear</button>
+  </div>
+</header>
+
+<main class="sheet-body" id="sheetBody">
+
+  <!-- IDENTITY -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="collapse-icon">▼</span> Identidad
+    </div>
+    <div class="section-content">
+      <div class="identity-grid">
+        <div class="field">
+          <label class="field-label">Nombre del Personaje</label>
+          <input class="field-input" type="text" data-key="name" placeholder="Nombre...">
+        </div>
+        <div class="field">
+          <label class="field-label">Raza</label>
+          <input class="field-input" type="text" data-key="race" placeholder="Ej: Gnomo de Linde">
+        </div>
+        <div class="field">
+          <label class="field-label">Clase</label>
+          <select class="field-select" data-key="class">
+            <option value="">—</option>
+            <option value="Combatiente">Combatiente</option>
+            <option value="Especialista">Especialista</option>
+            <option value="Canalizador">Canalizador</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">Nivel</label>
+          <input class="field-input" type="number" data-key="level" min="1" max="10" value="1">
+        </div>
+        <div class="field">
+          <label class="field-label">Trasfondo</label>
+          <input class="field-input" type="text" data-key="background" placeholder="Trasfondo...">
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <div class="field">
+          <label class="field-label">Traits de Raza</label>
+          <input class="field-input" type="text" data-key="raceTraits" placeholder="Ej: Humanoide, Hada. Pequeño. +0 vida">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARACTERISTICS -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="collapse-icon">▼</span> Características
+    </div>
+    <div class="section-content">
+      <div class="char-grid">
+        <div class="char-box">
+          <div class="char-name">Vigor</div>
+          <input class="char-score" type="number" data-key="vigor" value="0" min="-1" max="5">
+          <div class="char-mod-label">Fuerza · Resist.</div>
+        </div>
+        <div class="char-box">
+          <div class="char-name">Agilidad</div>
+          <input class="char-score" type="number" data-key="agilidad" value="0" min="-1" max="5">
+          <div class="char-mod-label">Veloc. · Reflejos</div>
+        </div>
+        <div class="char-box">
+          <div class="char-name">Mente</div>
+          <input class="char-score" type="number" data-key="mente" value="0" min="-1" max="5">
+          <div class="char-mod-label">Intelecto · Magia</div>
+        </div>
+        <div class="char-box">
+          <div class="char-name">Instinto</div>
+          <input class="char-score" type="number" data-key="instinto" value="0" min="-1" max="5">
+          <div class="char-mod-label">Intuición · Alerta</div>
+        </div>
+        <div class="char-box">
+          <div class="char-name">Presencia</div>
+          <input class="char-score" type="number" data-key="presencia" value="0" min="-1" max="5">
+          <div class="char-mod-label">Carisma · Social</div>
+        </div>
+        <div class="char-box">
+          <div class="char-name">Suerte</div>
+          <input class="char-score" type="number" data-key="suerte" value="0" min="-2" max="5">
+          <div class="char-mod-label">Pool de Suerte</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMBAT STATS -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="collapse-icon">▼</span> Estadísticas de Combate
+    </div>
+    <div class="section-content">
+      <div class="combat-row">
+        <div class="stat-box">
+          <div class="stat-label">Clase de Armadura</div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
+            <span class="stat-value stat-computed" id="caTotal">10</span>
+            <span style="color:var(--text-muted);font-size:0.7rem;">+</span>
+            <input class="stat-input" type="number" data-key="caExtra" value="0" style="width:48px;font-size:1rem;" title="Mod. extra CA">
+          </div>
+          <div class="stat-sub" id="caFormula">base</div>
+        </div>
+        <div class="stat-box hp">
+          <div class="stat-label">PV Máximos</div>
+          <input class="stat-input" type="number" data-key="hpMax" value="10">
+        </div>
+        <div class="stat-box hp">
+          <div class="stat-label">PV Actuales</div>
+          <input class="stat-input" type="number" data-key="hpCurrent" value="10">
+        </div>
+        <div class="stat-box temp-hp">
+          <div class="stat-label">PV Temporales</div>
+          <input class="stat-input" type="number" data-key="hpTemp" value="0" min="0">
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Velocidad</div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
+            <span class="stat-value stat-computed" id="speedTotal">25</span>
+            <span style="color:var(--text-muted);font-size:0.65rem;">ft</span>
+            <input class="stat-input" type="number" data-key="speedExtra" value="0" style="width:48px;font-size:1rem;" title="Mod. extra velocidad">
+          </div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Iniciativa</div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
+            <span class="stat-value stat-computed" id="initTotal">0</span>
+            <span style="color:var(--text-muted);font-size:0.7rem;">+</span>
+            <input class="stat-input" type="number" data-key="initExtra" value="0" style="width:48px;font-size:1rem;" title="Mod. extra iniciativa">
+          </div>
+          <div class="stat-sub">Agi + Ins</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">CD de Conjuros</div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
+            <span class="stat-value stat-computed" id="spellDC">10</span>
+            <span style="color:var(--text-muted);font-size:0.7rem;">+</span>
+            <input class="stat-input" type="number" data-key="spellDCExtra" value="0" style="width:48px;font-size:1rem;" title="Mod. extra CD">
+          </div>
+          <div class="stat-sub" id="spellDCFormula">10 + Nv + Mod</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Fatiga</div>
+          <select class="fatigue-select" data-key="fatigue">
+            <option value="0">0 — Sin fatiga</option>
+            <option value="1">1 — -2 tiradas, -5 ft</option>
+            <option value="2">2 — -3 tiradas, -10 ft</option>
+            <option value="3">3 — -4 tiradas, -15 ft</option>
+            <option value="4">4 — -5 tiradas, -20 ft</option>
+            <option value="5">5 — Muerte</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- SAVES -->
+      <div style="margin-top:16px;">
+        <div class="skills-legend" style="grid-template-columns: 1fr 1fr 1fr; padding: 0 0 6px;">
+          <span>Salvación</span><span></span><span style="text-align:right;">Extra / Total</span>
+        </div>
+        <div class="saves-grid">
+          <div class="save-box">
+            <div class="save-info">
+              <div class="save-name">Fortaleza</div>
+              <div class="save-formula">Vigor × 2</div>
+            </div>
+            <div style="display:flex;align-items:center;">
+              <input class="save-extra" type="number" data-key="saveFortExtra" value="0" title="Mod. extra">
+              <div class="save-total" id="saveFort">0</div>
+            </div>
+          </div>
+          <div class="save-box">
+            <div class="save-info">
+              <div class="save-name">Reflejos</div>
+              <div class="save-formula">Agi + Instinto</div>
+            </div>
+            <div style="display:flex;align-items:center;">
+              <input class="save-extra" type="number" data-key="saveRefExtra" value="0" title="Mod. extra">
+              <div class="save-total" id="saveRef">0</div>
+            </div>
+          </div>
+          <div class="save-box">
+            <div class="save-info">
+              <div class="save-name">Voluntad</div>
+              <div class="save-formula">Mente + Presencia</div>
+            </div>
+            <div style="display:flex;align-items:center;">
+              <input class="save-extra" type="number" data-key="saveVolExtra" value="0" title="Mod. extra">
+              <div class="save-total" id="saveVol">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESOURCE TRACKERS -->
+      <div style="margin-top:16px; display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span class="tracker-label" style="color:var(--accent-hope);">Esperanza</span>
+          <div class="tracker-row" id="hopePips"></div>
+          <span style="font-family:'JetBrains Mono';font-size:0.75rem;color:var(--text-muted);">/6</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span class="tracker-label" style="color:var(--accent-stress);">Estrés</span>
+          <div class="tracker-row" id="stressPips"></div>
+          <span style="font-family:'JetBrains Mono';font-size:0.75rem;color:var(--text-muted);">/6</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span class="tracker-label" style="color:var(--accent-luck);">Suerte</span>
+          <div class="tracker-row" id="luckPips"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span class="tracker-label">Tiradas Muerte</span>
+          <div class="death-saves-row">
+            <span style="font-size:0.7rem;color:var(--accent-stress);">Miedo:</span>
+            <div class="tracker-row" id="deathFearPips"></div>
+            <span style="font-size:0.7rem;color:var(--accent-hope);margin-left:12px;">Esperanza:</span>
+            <div class="tracker-row" id="deathHopePips"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SKILLS -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="collapse-icon">▼</span> Habilidades
+    </div>
+    <div class="section-content">
+      <div class="skills-legend">
+        <span>Habilidad</span>
+        <span>Caract.</span>
+        <span>Comp.</span>
+        <span>Extra</span>
+        <span>Total</span>
+      </div>
+      <div class="skills-grid" id="skillsGrid"></div>
+    </div>
+  </div>
+
+  <!-- ARMOR -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="collapse-icon">▼</span> Armadura Equipada
+    </div>
+    <div class="section-content">
+      <div class="armor-grid">
+        <div class="field">
+          <label class="field-label">Armadura</label>
+          <input class="field-input" type="text" data-key="armorName" placeholder="Ej: Cuero tachonado">
+        </div>
+        <div class="field">
+          <label class="field-label">CA Base</label>
+          <input class="field-input" type="number" data-key="armorCA" value="10" title="CA base de la armadura">
+        </div>
+        <div class="field">
+          <label class="field-label">Máx. AGI</label>
+          <input class="field-input" type="number" data-key="armorMaxAgi" value="99" title="Máximo de AGI que suma. 99=sin límite">
+        </div>
+        <div class="field">
+          <label class="field-label">VD (Valor Def.)</label>
+          <input class="field-input" type="text" data-key="armorVD" placeholder="Ej: 1d6">
+        </div>
+        <div class="field">
+          <label class="field-label">RA (Resistencia)</label>
+          <input class="field-input" type="number" data-key="armorRA" value="0">
+        </div>
+        <div class="field">
+          <label class="field-label">Impactos Actual</label>
+          <input class="field-input" type="number" data-key="armorHits" value="0" min="0">
+        </div>
+        <div class="field">
+          <label class="field-label">Resistencias</label>
+          <input class="field-input" type="text" data-key="armorRes" placeholder="Ej: 1P, 2PC">
+        </div>
+        <div class="field">
+          <label class="field-label">¿Rota?</label>
+          <select class="field-select" data-key="armorBroken">
+            <option value="0">No</option>
+            <option value="1">Sí</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="field">
+          <label class="field-label">Escudo</label>
+          <input class="field-input" type="text" data-key="shieldName" placeholder="Ej: Escudo Pesado (+2 CA)">
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <div class="field">
+          <label class="field-label">Notas de Armadura</label>
+          <textarea class="field-textarea" data-key="armorNotes" rows="2" placeholder="Sigilo con desventaja, requisitos de Vigor, etc."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEAPONS -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="collapse-icon">▼</span> Armas Equipadas
+    </div>
+    <div class="section-content">
+      <div class="weapon-legend">
+        <span>Nombre</span><span>Daño</span><span>Tipo</span><span>Alcance</span><span>Grip</span><span>Propiedades</span><span></span>
+      </div>
+      <div id="weaponList"></div>
+      <button class="add-row-btn" onclick="addWeapon()">+ Añadir Arma</button>
+    </div>
+  </div>
+
+  <!-- DOMAINS & CARDS -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="collapse-icon">▼</span> Dominios y Cartas
+    </div>
+    <div class="section-content">
+      <div class="two-col">
+        <div>
+          <div class="field">
+            <label class="field-label">Dominio Principal</label>
+            <input class="field-input" type="text" data-key="domainPrimary" placeholder="Ej: Piromancia">
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <label class="field-label">Dominio Secundario</label>
+            <input class="field-input" type="text" data-key="domainSecondary" placeholder="Ej: Conocimiento">
+          </div>
+        </div>
+      </div>
+       <div class="field" style="margin-top:8px;">
+            <label class="field-label">Beneficio de Dominio Principal</label>
+            <textarea class="field-textarea" data-key="domainPrimaryBenefit" rows="2" placeholder="Ej: Combustión primordial: +1d4 daño..."></textarea>
+      <div style="margin-top:12px;">
+        <div class="field">
+          <label class="field-label">Cartas de Dominio (Conjuros y Aptitudes)</label>
+          <textarea class="field-textarea" data-key="domainCards" rows="10" placeholder="Lista tus cartas aquí. Ej:&#10;• Ascuas (Conj) Nv1 — 1 Acc, 1E, 20ft — 1d8 fuego&#10;• Arma Primordial (Apt) Nv1 — 2 Acc, 2E — 1d8+VIG fuego&#10;• Lanzallamas (Conj) Nv3 — 2 Acc, 2E, Línea 30ft — 3d8 fuego"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATS (DOTES) -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="collapse-icon">▼</span> Dotes
+    </div>
+    <div class="section-content">
+      <div class="two-col">
+        <div>
+          <div class="field">
+            <label class="field-label">Dotes de Clase</label>
+            <textarea class="field-textarea" data-key="featsClass" rows="6" placeholder="Lista tus dotes de clase..."></textarea>
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <label class="field-label">Dotes de Raza</label>
+            <textarea class="field-textarea" data-key="featsRace" rows="3" placeholder="2 dotes de raza..."></textarea>
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label class="field-label">Dote de Trasfondo</label>
+            <textarea class="field-textarea" data-key="featsBG" rows="2" placeholder="1 dote de trasfondo..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPETENCIES -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="collapse-icon">▼</span> Competencias
+    </div>
+    <div class="section-content">
+      <div class="two-col">
+        <div>
+          <div class="field">
+            <label class="field-label">Competencia en Armaduras</label>
+            <textarea class="field-textarea" data-key="compArmor" rows="2" placeholder="Ej: Todas / Ligera y Escudos / Ninguna"></textarea>
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label class="field-label">Competencia en Armas</label>
+            <textarea class="field-textarea" data-key="compWeapons" rows="2" placeholder="Ej: Básica en Simples y Marciales"></textarea>
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <label class="field-label">Competencia en Herramientas</label>
+            <textarea class="field-textarea" data-key="compTools" rows="2" placeholder="Ej: Herramientas de Alquimia, Cocina"></textarea>
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label class="field-label">Idiomas y Otros</label>
+            <textarea class="field-textarea" data-key="compOther" rows="2" placeholder="Idiomas, competencias especiales..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVENTORY -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="collapse-icon">▼</span> Inventario
+    </div>
+    <div class="section-content">
+      <div class="inventory-header-row">
+        <div class="slot-counter">
+          Slots: <b id="slotsUsed">0</b> / <b id="slotsMax">5</b>
+          <span style="font-size:0.75rem;color:var(--text-muted);margin-left:8px;">(5 + Vigor×2 + contenedores)</span>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label class="field-label">Slots extra (contenedores, etc.)</label>
+        <input class="field-input" type="number" data-key="slotsExtra" value="0" min="0" style="width:80px;">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 60px 40px;gap:8px;padding:0 0 6px;font-family:'Cinzel';font-size:0.5rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);">
+        <span>Objeto</span><span style="text-align:center;">Slots</span><span></span>
+      </div>
+      <div class="inventory-list" id="inventoryList"></div>
+      <button class="add-row-btn" onclick="addInventoryItem()">+ Añadir Objeto</button>
+      <div style="margin-top:12px;">
+        <div class="field">
+          <label class="field-label">Monedas</label>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <span style="font-size:0.8rem;color:#cd7f32;">Cobre:</span>
+            <input class="field-input" type="number" data-key="copper" value="0" min="0" style="width:70px;">
+            <span style="font-size:0.8rem;color:#c0c0c0;">Plata:</span>
+            <input class="field-input" type="number" data-key="silver" value="0" min="0" style="width:70px;">
+            <span style="font-size:0.8rem;color:var(--accent-gold);">Oro:</span>
+            <input class="field-input" type="number" data-key="gold" value="0" min="0" style="width:70px;">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESPERANZA TRIGGER -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="collapse-icon">▼</span> Forma de ganar Esperanza
+    </div>
+    <div class="section-content">
+      <div class="field">
+        <label class="field-label">Mecánica de Esperanza (según clase)</label>
+        <textarea class="field-textarea" data-key="hopeMechanic" rows="2" id="hopeMechanic" placeholder="Se rellena según la clase elegida..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="collapse-icon">▼</span> Notas y Otros
+    </div>
+    <div class="section-content">
+      <div class="two-col">
+        <div>
+          <div class="field">
+            <label class="field-label">Notas Generales</label>
+            <textarea class="field-textarea" data-key="notes" rows="8" placeholder="Apuntes, historia del personaje, objetivos..."></textarea>
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <label class="field-label">Bonus y Efectos Activos</label>
+            <textarea class="field-textarea" data-key="activeEffects" rows="4" placeholder="Efectos temporales, auras, concentración..."></textarea>
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label class="field-label">Resistencias y Debilidades</label>
+            <textarea class="field-textarea" data-key="resistances" rows="3" placeholder="Ej: Resistencia 2 al Fuego, Debilidad 1 al Frío"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast">Guardado</div>
+
+<script>
+// === DATA ===
+const SKILLS = [
+  { name: 'Atletismo',        char: 'vigor',     key: 'atletismo' },
+  { name: 'Sigilo',           char: 'agilidad',  key: 'sigilo' },
+  { name: 'Juego de manos',   char: 'agilidad',  key: 'juegodemanos' },
+  { name: 'Acrobacias',       char: 'agilidad',  key: 'acrobacias' },
+  { name: 'Investigación',    char: 'mente',     key: 'investigacion' },
+  { name: 'Artesanía',        char: 'mente',     key: 'artesania' },
+  { name: 'Historia',         char: 'mente',     key: 'historia' },
+  { name: 'Religión',         char: 'mente',     key: 'religion' },
+  { name: 'Aether',           char: 'mente',     key: 'aether' },
+  { name: 'Naturaleza',       char: 'mente',     key: 'naturaleza' },
+  { name: 'Medicina',         char: 'mente',     key: 'medicina' },
+  { name: 'Trato con animales', char: 'instinto', key: 'tratocanimales' },
+  { name: 'Percepción',       char: 'instinto',  key: 'percepcion' },
+  { name: 'Perspicacia',      char: 'instinto',  key: 'perspicacia' },
+  { name: 'Supervivencia',    char: 'instinto',  key: 'supervivencia' },
+  { name: 'Persuasión',       char: 'presencia', key: 'persuasion' },
+  { name: 'Engañar',          char: 'presencia', key: 'enganar' },
+  { name: 'Interpretación',   char: 'presencia', key: 'interpretacion' },
+  { name: 'Intimidación',     char: 'presencia', key: 'intimidacion' },
+];
+
+const CHAR_ABBR = {
+  vigor: 'VIG', agilidad: 'AGI', mente: 'MEN',
+  instinto: 'INS', presencia: 'PRE', suerte: 'SUE'
+};
+
+const COMP_LEVELS = [0, 1, 2, 3, 4, 5];
+const COMP_NAMES = ['—', 'Bás +1', 'Int +2', 'Ava +3', 'Mae +4', 'Leg +5'];
+
+const SPEED_TABLE = { '-1': 15, '0': 20, '1': 25, '2': 30, '3': 35, '4': 35, '5': 40 };
+
+const HOPE_MECHANICS = {
+  'Combatiente': 'Ímpetu: Cada vez que reduces a 0 PV a un enemigo o haces un crítico en un ataque ganas 1 de Esperanza.',
+  'Especialista': 'Ingenio: Cada vez que se supera una prueba de habilidad en combate se gana 1 Esperanza. También por uso creativo de herramientas o entorno (DM).',
+  'Canalizador': 'Resonancia: Ganas 1 Esperanza cuando lanzas un conjuro de un dominio diferente al último o sacas un crítico en una tirada de conjuros.'
+};
+
+const SPELL_CHAR = {
+  'Combatiente': 'instinto',
+  'Especialista': 'presencia',
+  'Canalizador': 'mente'
+};
+
+// === STATE ===
+let state = {};
+const STORAGE_KEY = 'trps_character_sheet';
+
+function getDefault() {
+  return {
+    name: '', race: '', class: '', level: 1, background: '', raceTraits: '',
+    vigor: 0, agilidad: 0, mente: 0, instinto: 0, presencia: 0, suerte: 0,
+    caExtra: 0, hpMax: 10, hpCurrent: 10, hpTemp: 0,
+    speedExtra: 0, initExtra: 0, spellDCExtra: 0, fatigue: 0,
+    saveFortExtra: 0, saveRefExtra: 0, saveVolExtra: 0,
+    hope: 2, stress: 0, luck: 0,
+    deathFear: 0, deathHope: 0,
+    armorName: '', armorCA: 10, armorMaxAgi: 99, armorVD: '', armorRA: 0,
+    armorHits: 0, armorRes: '', armorBroken: '0', shieldName: '', armorNotes: '',
+    domainPrimary: '', domainSecondary: '',
+    domainPrimaryBenefit: '', domainSecondaryBenefit: '',
+    domainCards: '',
+    featsClass: '', featsRace: '', featsBG: '',
+    compArmor: '', compWeapons: '', compTools: '', compOther: '',
+    slotsExtra: 0,
+    copper: 0, silver: 0, gold: 0,
+    hopeMechanic: '',
+    notes: '', activeEffects: '', resistances: '',
+    skills: {},
+    weapons: [],
+    inventory: [],
+    collapsedSections: [],
+  };
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      state = { ...getDefault(), ...JSON.parse(saved) };
+    } else {
+      state = getDefault();
+    }
+  } catch(e) {
+    state = getDefault();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch(e) {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg || 'Guardado';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1500);
+}
+
+// === RENDER ===
+function renderAll() {
+  // simple fields
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const k = el.dataset.key;
+    if (state[k] !== undefined) {
+      if (el.tagName === 'SELECT') el.value = state[k];
+      else if (el.type === 'number') el.value = state[k];
+      else el.value = state[k];
+    }
+  });
+
+  renderSkills();
+  renderWeapons();
+  renderInventory();
+  renderTrackers();
+  computeDerived();
+  renderCollapsed();
+}
+
+function renderSkills() {
+  const grid = document.getElementById('skillsGrid');
+  grid.innerHTML = '';
+  SKILLS.forEach(sk => {
+    const comp = (state.skills[sk.key] && state.skills[sk.key].comp) || 0;
+    const extra = (state.skills[sk.key] && state.skills[sk.key].extra) || 0;
+    const charVal = parseInt(state[sk.char]) || 0;
+    const total = charVal + comp + extra;
+
+    const row = document.createElement('div');
+    row.className = 'skill-row';
+    row.innerHTML = `
+      <span class="skill-name">${sk.name}</span>
+      <span class="skill-char">${CHAR_ABBR[sk.char]}</span>
+      <select class="skill-comp" data-skill="${sk.key}" data-field="comp">
+        ${COMP_LEVELS.map((v,i) => `<option value="${v}" ${v===comp?'selected':''}>${COMP_NAMES[i]}</option>`).join('')}
+      </select>
+      <input class="skill-extra" type="number" value="${extra}" data-skill="${sk.key}" data-field="extra" title="Mod. extra">
+      <span class="skill-total">${total >= 0 ? '+' : ''}${total}</span>
+    `;
+    grid.appendChild(row);
+  });
+
+  // events
+  grid.querySelectorAll('[data-skill]').forEach(el => {
+    el.addEventListener('change', () => {
+      const sk = el.dataset.skill;
+      const f = el.dataset.field;
+      if (!state.skills[sk]) state.skills[sk] = { comp: 0, extra: 0 };
+      state.skills[sk][f] = parseInt(el.value) || 0;
+      saveState();
+      renderSkills();
+      computeDerived();
+    });
+  });
+}
+
+function renderWeapons() {
+  const list = document.getElementById('weaponList');
+  list.innerHTML = '';
+  if (!state.weapons.length) state.weapons = [];
+  state.weapons.forEach((w, i) => {
+    const row = document.createElement('div');
+    row.className = 'weapon-item';
+    row.innerHTML = `
+      <input type="text" value="${w.name||''}" data-wi="${i}" data-wf="name" placeholder="Nombre">
+      <input type="text" value="${w.damage||''}" data-wi="${i}" data-wf="damage" placeholder="1d8">
+      <input type="text" value="${w.type||''}" data-wi="${i}" data-wf="type" placeholder="P/C">
+      <input type="text" value="${w.range||''}" data-wi="${i}" data-wf="range" placeholder="5 ft">
+      <input type="text" value="${w.grip||''}" data-wi="${i}" data-wf="grip" placeholder="1h">
+      <input type="text" value="${w.props||''}" data-wi="${i}" data-wf="props" placeholder="Propiedades">
+      <button class="inv-remove" onclick="removeWeapon(${i})">✕</button>
+    `;
+    list.appendChild(row);
+  });
+  list.querySelectorAll('[data-wi]').forEach(el => {
+    el.addEventListener('input', () => {
+      const i = parseInt(el.dataset.wi);
+      state.weapons[i][el.dataset.wf] = el.value;
+      saveState();
+    });
+  });
+}
+
+function addWeapon() {
+  state.weapons.push({ name:'', damage:'', type:'', range:'', grip:'', props:'' });
+  saveState();
+  renderWeapons();
+}
+
+function removeWeapon(i) {
+  state.weapons.splice(i, 1);
+  saveState();
+  renderWeapons();
+}
+
+function renderInventory() {
+  const list = document.getElementById('inventoryList');
+  list.innerHTML = '';
+  if (!state.inventory.length) state.inventory = [];
+  state.inventory.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'inv-item';
+    row.innerHTML = `
+      <input type="text" value="${item.name||''}" data-ii="${i}" data-if="name" placeholder="Objeto...">
+      <input type="number" value="${item.slots||0}" data-ii="${i}" data-if="slots" step="0.1" min="0" style="font-family:'JetBrains Mono';font-size:0.8rem;text-align:center;">
+      <button class="inv-remove" onclick="removeInventoryItem(${i})">✕</button>
+    `;
+    list.appendChild(row);
+  });
+  list.querySelectorAll('[data-ii]').forEach(el => {
+    el.addEventListener('input', () => {
+      const i = parseInt(el.dataset.ii);
+      const f = el.dataset.if;
+      state.inventory[i][f] = f === 'slots' ? (parseFloat(el.value) || 0) : el.value;
+      saveState();
+      computeSlots();
+    });
+  });
+  computeSlots();
+}
+
+function addInventoryItem() {
+  state.inventory.push({ name: '', slots: 1 });
+  saveState();
+  renderInventory();
+}
+
+function removeInventoryItem(i) {
+  state.inventory.splice(i, 1);
+  saveState();
+  renderInventory();
+}
+
+function computeSlots() {
+  const vig = Math.max(0, parseInt(state.vigor) || 0);
+  const extra = parseInt(state.slotsExtra) || 0;
+  const max = 5 + (vig * 2) + extra;
+  const used = state.inventory.reduce((s, item) => s + (parseFloat(item.slots) || 0), 0);
+  document.getElementById('slotsMax').textContent = max;
+  document.getElementById('slotsUsed').textContent = used % 1 === 0 ? used : used.toFixed(1);
+  const usedEl = document.getElementById('slotsUsed');
+  usedEl.style.color = used > max ? 'var(--accent-stress)' : 'var(--accent-gold)';
+}
+
+function renderTrackers() {
+  // Hope
+  const hopeCont = document.getElementById('hopePips');
+  hopeCont.innerHTML = '';
+  for (let i = 1; i <= 6; i++) {
+    const pip = document.createElement('div');
+    pip.className = 'tracker-pip hope-pip' + (i <= state.hope ? ' active' : '');
+    pip.textContent = i;
+    pip.onclick = () => { state.hope = (state.hope === i ? i-1 : i); saveState(); renderTrackers(); };
+    hopeCont.appendChild(pip);
+  }
+
+  // Stress
+  const stressCont = document.getElementById('stressPips');
+  stressCont.innerHTML = '';
+  for (let i = 1; i <= 6; i++) {
+    const pip = document.createElement('div');
+    pip.className = 'tracker-pip stress-pip' + (i <= state.stress ? ' active' : '');
+    pip.textContent = i;
+    pip.onclick = () => { state.stress = (state.stress === i ? i-1 : i); saveState(); renderTrackers(); };
+    stressCont.appendChild(pip);
+  }
+
+  // Luck
+  const luckCont = document.getElementById('luckPips');
+  luckCont.innerHTML = '';
+  const maxLuck = Math.max(0, parseInt(state.suerte) || 0);
+  for (let i = 1; i <= Math.max(maxLuck, 5); i++) {
+    const pip = document.createElement('div');
+    pip.className = 'tracker-pip luck-pip' + (i <= state.luck ? ' active' : '');
+    pip.style.opacity = i > maxLuck ? '0.3' : '1';
+    pip.textContent = i;
+    pip.onclick = () => { state.luck = (state.luck === i ? i-1 : i); saveState(); renderTrackers(); };
+    luckCont.appendChild(pip);
+  }
+
+  // Death saves
+  const dfCont = document.getElementById('deathFearPips');
+  dfCont.innerHTML = '';
+  for (let i = 1; i <= 2; i++) {
+    const pip = document.createElement('div');
+    pip.className = 'tracker-pip death-pip' + (i <= state.deathFear ? ' active fear' : '');
+    pip.textContent = '☠';
+    pip.onclick = () => { state.deathFear = (state.deathFear === i ? i-1 : i); saveState(); renderTrackers(); };
+    dfCont.appendChild(pip);
+  }
+  const dhCont = document.getElementById('deathHopePips');
+  dhCont.innerHTML = '';
+  for (let i = 1; i <= 3; i++) {
+    const pip = document.createElement('div');
+    pip.className = 'tracker-pip death-pip' + (i <= state.deathHope ? ' active hope' : '');
+    pip.textContent = '✦';
+    pip.onclick = () => { state.deathHope = (state.deathHope === i ? i-1 : i); saveState(); renderTrackers(); };
+    dhCont.appendChild(pip);
+  }
+}
+
+function computeDerived() {
+  const vig = parseInt(state.vigor) || 0;
+  const agi = parseInt(state.agilidad) || 0;
+  const men = parseInt(state.mente) || 0;
+  const ins = parseInt(state.instinto) || 0;
+  const pre = parseInt(state.presencia) || 0;
+  const lvl = parseInt(state.level) || 1;
+  const fat = parseInt(state.fatigue) || 0;
+
+  // CA
+  const armorCA = parseInt(state.armorCA) || 10;
+  const maxAgi = parseInt(state.armorMaxAgi);
+  const agiForCA = (maxAgi !== undefined && !isNaN(maxAgi)) ? Math.min(agi, maxAgi) : agi;
+  const caExtra = parseInt(state.caExtra) || 0;
+  const caBase = armorCA + (armorCA >= 19 ? 0 : agiForCA); // armaduras pesadas sin AGI si CA>=19 (placas)
+  const caTotal = caBase + caExtra;
+  document.getElementById('caTotal').textContent = caTotal;
+  document.getElementById('caFormula').textContent = `${armorCA} + AGI(${agiForCA}) + extra(${caExtra})`;
+
+  // Speed
+  const agiKey = String(Math.max(-1, Math.min(5, agi)));
+  let baseSpeed = SPEED_TABLE[agiKey] || 25;
+  const fatSpeedPen = fat * 5;
+  const speedExtra = parseInt(state.speedExtra) || 0;
+  const totalSpeed = Math.max(0, baseSpeed - fatSpeedPen + speedExtra);
+  document.getElementById('speedTotal').textContent = totalSpeed;
+
+  // Initiative
+  const initExtra = parseInt(state.initExtra) || 0;
+  const initTotal = agi + ins + initExtra;
+  document.getElementById('initTotal').textContent = (initTotal >= 0 ? '+' : '') + initTotal;
+
+  // Spell DC
+  const cls = state.class || '';
+  const spellChar = SPELL_CHAR[cls];
+  const spellMod = spellChar ? (parseInt(state[spellChar]) || 0) : 0;
+  const spellDCExtra = parseInt(state.spellDCExtra) || 0;
+  const spellDC = 10 + lvl + spellMod + spellDCExtra - (fat > 0 ? fat + 1 : 0);
+  document.getElementById('spellDC').textContent = spellDC;
+  const charLabel = spellChar ? CHAR_ABBR[spellChar] : '?';
+  document.getElementById('spellDCFormula').textContent = `10 + Nv(${lvl}) + ${charLabel}(${spellMod})${fat ? ' - Fat(' + (fat+1) + ')' : ''}`;
+
+  // Saves
+  const fortExtra = parseInt(state.saveFortExtra) || 0;
+  const refExtra = parseInt(state.saveRefExtra) || 0;
+  const volExtra = parseInt(state.saveVolExtra) || 0;
+  document.getElementById('saveFort').textContent = formatMod(vig * 2 + fortExtra);
+  document.getElementById('saveRef').textContent = formatMod(agi + ins + refExtra);
+  document.getElementById('saveVol').textContent = formatMod(men + pre + volExtra);
+
+  // Hope mechanic
+  if (cls && HOPE_MECHANICS[cls]) {
+    const hmEl = document.getElementById('hopeMechanic');
+    if (!hmEl.dataset.userEdited || hmEl.value === '' || Object.values(HOPE_MECHANICS).includes(hmEl.value)) {
+      hmEl.value = HOPE_MECHANICS[cls];
+      state.hopeMechanic = HOPE_MECHANICS[cls];
+    }
+  }
+
+  computeSlots();
+}
+
+function formatMod(n) { return (n >= 0 ? '+' : '') + n; }
+
+function renderCollapsed() {
+  if (!state.collapsedSections) state.collapsedSections = [];
+  document.querySelectorAll('.section-header').forEach((h, i) => {
+    const content = h.nextElementSibling;
+    if (state.collapsedSections.includes(i)) {
+      h.classList.add('collapsed');
+      content.classList.add('collapsed');
+    } else {
+      h.classList.remove('collapsed');
+      content.classList.remove('collapsed');
+    }
+  });
+}
+
+function toggleSection(header) {
+  const idx = Array.from(document.querySelectorAll('.section-header')).indexOf(header);
+  const content = header.nextElementSibling;
+  if (!state.collapsedSections) state.collapsedSections = [];
+
+  if (state.collapsedSections.includes(idx)) {
+    state.collapsedSections = state.collapsedSections.filter(i => i !== idx);
+    header.classList.remove('collapsed');
+    content.classList.remove('collapsed');
+  } else {
+    state.collapsedSections.push(idx);
+    header.classList.add('collapsed');
+    content.classList.add('collapsed');
+  }
+  saveState();
+}
+
+// === EVENTS ===
+function bindEvents() {
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const ev = (el.type === 'number' || el.tagName === 'SELECT') ? 'change' : 'input';
+    el.addEventListener(ev, () => {
+      const k = el.dataset.key;
+      if (el.type === 'number') {
+        state[k] = parseFloat(el.value) || 0;
+      } else {
+        state[k] = el.value;
+      }
+      if (k === 'hopeMechanic') el.dataset.userEdited = 'true';
+      saveState();
+      computeDerived();
+      if (['suerte'].includes(k)) renderTrackers();
+      if (['vigor', 'slotsExtra'].includes(k)) computeSlots();
+      showToast();
+    });
+  });
+}
+
+// === EXPORT/IMPORT ===
+function exportSheet() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `TRPS_${state.name || 'Personaje'}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Exportado');
+}
+
+function importSheet(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      state = { ...getDefault(), ...data };
+      saveState();
+      renderAll();
+      bindEvents();
+      showToast('Importado');
+    } catch(err) {
+      alert('Error al importar: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function resetSheet() {
+  if (confirm('¿Resetear la ficha? Se perderán todos los datos.')) {
+    state = getDefault();
+    localStorage.removeItem(STORAGE_KEY);
+    renderAll();
+    bindEvents();
+    showToast('Ficha reseteada');
+  }
+}
+
+// === INIT ===
+loadState();
+renderAll();
+bindEvents();
+</script>
+</body>
+</html>
